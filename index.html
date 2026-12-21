@@ -101,10 +101,16 @@
 
    // Đọc tham số từ link: ?de=... & ?khoi=... & ?lop=... (Chỉ đặt 1 lần ở đây)
     var urlParams = new URLSearchParams(window.location.search);
+    var URL_GV = urlParams.get("gv") ? urlParams.get("gv").trim() : "";
     var URL_DE = urlParams.get("de") ? urlParams.get("de").trim() : "";
     var URL_KHOI = urlParams.get("khoi") ? urlParams.get("khoi").trim() : "";
     var URL_LOP = urlParams.get("lop") ? urlParams.get("lop").trim() : "";
-
+    // Nếu link có truyền ?gv=MA_SCRIPT thì tự động trỏ về Google Sheets của giáo viên đó
+    if (URL_GV) {
+        GOOGLE_SCRIPT_URL = (URL_GV.indexOf("http") === 0)
+            ? URL_GV
+            : "https://script.google.com/macros/s/" + URL_GV + "/exec";
+    }
     if (URL_DE) {
         TEST_ID = URL_DE;
     }
