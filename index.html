@@ -140,7 +140,7 @@
         loadStudentsFromSheet();
     };
 
-    function loadStudentsFromSheet() {
+        function loadStudentsFromSheet() {
         var classSelect = document.getElementById("st-class");
         fetch(GOOGLE_SCRIPT_URL)
             .then(function(res) { return res.json(); })
@@ -151,20 +151,37 @@
                 }
                 STUDENT_DATA = data;
                 classSelect.innerHTML = "<option value=\"\">-- Nhấn để chọn Lớp --</option>";
+
                 for (var cls in STUDENT_DATA) {
-                    if (!GRADE_PREFIX || String(cls).trim().indexOf(GRADE_PREFIX) === 0) {
-                        var opt = document.createElement("option");
-                        opt.value = cls;
-                        opt.text = "Lớp " + cls;
-                        classSelect.appendChild(opt);
-                    }
+                    var cleanCls = String(cls).trim();
+
+                    // 1. Nếu link có ?lop=8A7 -> chỉ giữ lại đúng lớp 8A7
+                    if (URL_LOP && cleanCls.toLowerCase() !== URL_LOP.toLowerCase()) continue;
+
+                    // 2. Nếu link có ?khoi=6 hoặc ?khoi=8 -> chỉ giữ lại các lớp khối đó
+                    var filterPrefix = URL_KHOI || GRADE_PREFIX;
+                    if (filterPrefix && cleanCls.indexOf(filterPrefix) !== 0) continue;
+
+                    var opt = document.createElement("option");
+                    opt.value = cleanCls;
+                    opt.text = "Lớp " + cleanCls;
+                    classSelect.appendChild(opt);
                 }
-                classSelect.disabled = false;
+
+                // Tự động chọn sẵn và khóa ô Lớp nếu truyền ?lop=8A7
+                if (URL_LOP && classSelect.options.length === 2) {
+                    classSelect.selectedIndex = 1;
+                    classSelect.disabled = true;
+                    onClassChange();
+                } else {
+                    classSelect.disabled = false;
+                }
             })
             .catch(function() {
                 classSelect.innerHTML = "<option value=\"\">❌ Không tải được danh sách (Kiểm tra mạng)</option>";
             });
     }
+
 
     function onClassChange() {
         var cls = document.getElementById("st-class").value;
