@@ -454,22 +454,36 @@
         }
     }
 
-    function moKhoaChoHocSinh() {
+        function moKhoaChoHocSinh() {
         var cls = document.getElementById("st-class").value.trim();
         var name = document.getElementById("st-name").value.trim();
         if (!cls || !name) {
-            alert("GV vui lòng chọn Lớp và Tên học sinh cần mở khóa trên màn hình trước khi bấm ổ khóa!");
+            alert("GV vui lòng chọn Lớp và Tên học sinh cần mở khóa trước khi bấm ổ khóa!");
             return;
         }
+        document.getElementById("gv-target-info").innerText = "Học sinh: " + name + " (" + cls + ")";
+        document.getElementById("gv-code-input").value = "";
+        document.getElementById("gv-modal").classList.remove("hidden");
+        document.getElementById("gv-code-input").focus();
+    }
 
-        var pass = prompt("MỞ KHÓA LƯỢT LÀM BÀI CHO: " + name + " (" + cls + ")\nNhập mật khẩu Giáo viên:");
-        if (!pass) return;
+    function dongHopThoaiGV() {
+        document.getElementById("gv-modal").classList.add("hidden");
+    }
+
+    function xacNhanMoKhoaGV() {
+        var cls = document.getElementById("st-class").value.trim();
+        var name = document.getElementById("st-name").value.trim();
+        var code = document.getElementById("gv-code-input").value.trim();
+        if (!code) return;
+
+        dongHopThoaiGV();
 
         fetch(GOOGLE_SCRIPT_URL, {
             method: "POST",
             body: JSON.stringify({
                 action: "mo_khoa",
-                password: pass,
+                password: code,
                 className: cls,
                 name: name,
                 testId: TEST_ID
@@ -478,7 +492,7 @@
         .then(function(res) { return res.json(); })
         .then(function(res) {
             if (res.status === "UNLOCKED") {
-                alert("✅ Đã mở khóa thành công cho " + name + "! Học sinh có thể bấm Bắt đầu làm bài lại ngay bây giờ.");
+                alert("✅ Đã mở khóa thành công cho " + name + "! Học sinh có thể làm bài lại ngay.");
                 var startBtn = document.getElementById("start-btn");
                 startBtn.disabled = false;
                 startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
@@ -490,6 +504,7 @@
             alert("Lỗi kết nối mạng khi mở khóa!");
         });
     }
+
 </script>
 
 </body>
