@@ -421,57 +421,65 @@
     }
 
     function showDoneScreen(payload) {
-        document.getElementById("login-screen").classList.add("hidden");
-        document.getElementById("test-screen").classList.add("hidden");
-        document.getElementById("done-screen").classList.remove("hidden");
+    document.getElementById("login-screen").classList.add("hidden");
+    document.getElementById("test-screen").classList.add("hidden");
+    document.getElementById("done-screen").classList.remove("hidden");
 
-        document.getElementById("res-name").innerText = payload.name + " (" + payload.className + ")";
-        document.getElementById("res-score").innerText = payload.totalScore + " / 10";
+    document.getElementById("res-name").innerText = payload.name + " (" + payload.className + ")";
+    document.getElementById("res-score").innerText = payload.totalScore + " / 10";
 
-        var reviewBox = document.getElementById("review-box");
-        var qList = payload.questions || [];
-        var choices = payload.choices || {};
-        var html = "<div style=\"font-weight:bold; margin-bottom:10px; color:#1a73e8;\">Chi tiết bài làm của em:</div>";
+    var reviewBox = document.getElementById("review-box");
+    if (!reviewBox) return;
 
-        for (var i = 0; i < qList.length; i++) {
-            var item = qList[i];
+    var qList = payload.questions || [];
+    var choices = payload.choices || {};
 
-            if (item.part) {
-                html += "<div style=\"font-weight:bold; color:#0d47a1; margin-top:12px; margin-bottom:6px;\">" + item.part + "</div>";
-            }
+    var html = "<div style=\"background:#fef7e0; border-left:4px solid #f9ab00; padding:12px; border-radius:6px; color:#b06000; font-weight:600; margin-bottom:14px;\">" +
+               "🔒 Em không thể thấy câu trả lời chuẩn khi đợt kiểm tra chưa kết thúc." +
+               "</div>" +
+               "<div style=\"font-weight:bold; margin-bottom:10px; color:#1a73e8;\">Chi tiết bài làm của em:</div>";
 
-            if (item.type === "TN") {
-                var chosenIdx = choices[item.id];
-                var isCorrect = (chosenIdx === item.ans);
-                var chosenText = (chosenIdx !== undefined && item.opts[chosenIdx]) ? item.opts[chosenIdx] : "(Chưa chọn)";
-                var bg = isCorrect ? "#e6f4ea" : "#fce8e6";
-                var border = isCorrect ? "#34a853" : "#ea4335";
-                var icon = isCorrect ? "✅ Đúng" : "❌ Sai";
+    for (var i = 0; i < qList.length; i++) {
+        var item = qList[i];
 
-                html += "<div style=\"background:" + bg + "; border-left:4px solid " + border + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
-                        "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
-                        "<div>Em chọn: <b>" + chosenText + "</b> — <span>" + icon + "</span></div>" +
-                        "</div>";
-            } else if (item.type === "TL") {
-                var inputEl = document.getElementById("ans-" + item.id);
-                var userText = inputEl ? inputEl.value.trim() : "";
-                var cleanUser = normalize(userText);
-                var validList = (item.validAnswers || []).map(normalize);
-                var isCorrectTL = (cleanUser !== "" && validList.indexOf(cleanUser) !== -1);
-
-                var bgTL = isCorrectTL ? "#e6f4ea" : "#fce8e6";
-                var borderTL = isCorrectTL ? "#34a853" : "#ea4335";
-                var iconTL = isCorrectTL ? "✅ Đúng (+" + item.point + "đ)" : "❌ Chưa chính xác (0đ)";
-
-                html += "<div style=\"background:" + bgTL + "; border-left:4px solid " + borderTL + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
-                        "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
-                        "<div>Em viết: <b>" + (item.prefix ? item.prefix + " " : "") + (userText || "(Trống)") + "</b> — <span>" + iconTL + "</span></div>" +
-                        "</div>";
-            }
+        if (item.part) {
+            html += "<div style=\"font-weight:bold; color:#0d47a1; margin-top:12px; margin-bottom:6px;\">" + item.part + "</div>";
         }
 
-        reviewBox.innerHTML = html;
+        if (item.type === "TN") {
+            var chosenIdx = choices[item.id];
+            var isCorrect = (chosenIdx === item.ans);
+            var chosenText = (chosenIdx !== undefined && item.opts[chosenIdx]) ? item.opts[chosenIdx] : "(Chưa chọn)";
+            var bg = isCorrect ? "#e6f4ea" : "#fce8e6";
+            var border = isCorrect ? "#34a853" : "#ea4335";
+            var icon = isCorrect ? "✅ Đúng" : "❌ Không đúng";
+
+            html += "<div style=\"background:" + bg + "; border-left:4px solid " + border + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
+                    "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
+                    "<div>Câu trả lời của em là: <b>" + chosenText + "</b> — <span>" + icon + "</span></div>" +
+                    "</div>";
+        } else if (item.type === "TL") {
+            var inputEl = document.getElementById("ans-" + item.id);
+            var userText = inputEl ? inputEl.value.trim() : "";
+            var cleanUser = normalize(userText);
+            var validList = (item.validAnswers || []).map(normalize);
+            var isCorrectTL = (cleanUser !== "" && validList.indexOf(cleanUser) !== -1);
+
+            var bgTL = isCorrectTL ? "#e6f4ea" : "#fce8e6";
+            var borderTL = isCorrectTL ? "#34a853" : "#ea4335";
+            var iconTL = isCorrectTL ? "✅ Đúng (+" + item.point + "đ)" : "❌ Không đúng (0đ)";
+            var fullAnsTL = (item.prefix ? item.prefix + " " : "") + (userText || "(Trống)");
+
+            html += "<div style=\"background:" + bgTL + "; border-left:4px solid " + borderTL + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
+                    "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
+                    "<div>Câu trả lời của em là: <b>" + fullAnsTL + "</b> — <span>" + iconTL + "</span></div>" +
+                    "</div>";
+        }
     }
+
+    reviewBox.innerHTML = html;
+}
+
 
     // =========================================================================
     // 2. NÚT BÍ MẬT MỞ KHÓA DÀNH CHO GIÁO VIÊN (NHẤN NHANH 3 LẦN VÀO 🔒)
