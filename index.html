@@ -11,7 +11,7 @@
         .header { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: #fff; padding: 20px; text-align: center; position: relative; }
         .header h2 { margin: 0 0 6px; font-size: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
         .header p { margin: 0; font-size: 13px; opacity: 0.9; }
-        .gv-lock { position: absolute; top: 12px; right: 14px; cursor: default; opacity: 0.65; font-size: 16px; user-select: none; }
+        .gv-lock { position: absolute; top: 12px; right: 14px; cursor: default; opacity: 0.25; font-size: 16px; user-select: none; }
         .content { padding: 20px; }
         .hidden { display: none !important; }
         label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #3c4043; }
@@ -43,10 +43,11 @@
 <div class="container">
     <div class="header">
         <span class="gv-lock" onclick="demLanBamGV()">🔒</span>
-        <h2 id="main-title"> KIỂM TRA ONLINE</h2>
+        <h2 id="main-title">BÀI KIỂM TRA TRỰC TUYẾN</h2>
         <p>Hệ thống làm bài & chấm điểm tự động</p>
     </div>
 
+    <!-- MÀN HÌNH 1: CHỌN LỚP & HỌ TÊN -->
     <div id="login-screen" class="content">
         <div class="note-box">
             <b>Lưu ý quan trọng:</b> Mỗi học sinh chỉ được làm bài <b>01 lần duy nhất</b>. Khi đã bấm Bắt đầu, không thoát trang hoặc tải lại trình duyệt giữa chừng.
@@ -65,10 +66,11 @@
         <button id="start-btn" class="btn btn-primary" onclick="startTest()" disabled>BẮT ĐẦU LÀM BÀI</button>
     </div>
 
+    <!-- MÀN HÌNH 2: LÀM BÀI KIỂM TRA -->
     <div id="test-screen" class="content hidden">
         <div class="top-bar">
             <span class="student-badge" id="st-info">---</span>
-            <span class="timer-badge" id="timer">⏱ --:--</span>
+            <span class="timer-badge" id="timer">⏱ 15:00</span>
         </div>
 
         <form id="quiz-form" autocomplete="off" onsubmit="return false;">
@@ -78,6 +80,7 @@
         <button id="submit-btn" class="btn btn-success" onclick="confirmSubmit()">NỘP BÀI & GỬI ĐIỂM ✔</button>
     </div>
 
+    <!-- MÀN HÌNH 3: KẾT QUẢ SAU KHI NỘP -->
     <div id="done-screen" class="content hidden">
         <div class="score-card">
             <h3>🎉 HOÀN THÀNH BÀI KIỂM TRA</h3>
@@ -89,58 +92,67 @@
     </div>
 </div>
 
+<!-- HỘP THOẠI MỞ KHÓA BÍ MẬT DÀNH CHO GIÁO VIÊN (AN TOÀN VỚI GOOGLE SAFE BROWSING) -->
+<div id="gv-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; padding:20px; border-radius:12px; max-width:340px; width:100%; box-shadow:0 4px 20px rgba(0,0,0,0.2);">
+        <h3 style="margin:0 0 8px; font-size:16px; color:#1a73e8;">Mở khóa lượt làm bài</h3>
+        <div id="gv-target-info" style="font-size:13.5px; color:#555; margin-bottom:12px;"></div>
+        <input type="text" id="gv-code-input" autocomplete="off" spellcheck="false" placeholder="Nhập mã xác nhận GV..." style="margin-bottom:12px;">
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" style="background:#e0e0e0; color:#333; padding:10px;" onclick="dongHopThoaiGV()">Hủy</button>
+            <button type="button" class="btn btn-primary" style="padding:10px;" onclick="xacNhanMoKhoaGV()">Xác nhận</button>
+        </div>
+    </div>
+</div>
+
 <script>
     // =========================================================================
     // 1. CẤU HÌNH HỆ THỐNG
     // =========================================================================
     var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxra-ZFzSlWCti-0UWkEQ96_zMAl2QkQzI_iOCPKvHCAN5sFbzniGgMmHH9mpXVr79q/exec";
-    var TEST_ID = "KT_UNIT6_6";   // Mã đề mặc định (hoặc truyền qua link ?de=MA_DE)
-    var DEFAULT_MINUTES = 15;     // Thời gian dự phòng nếu cột L trong DeThi bỏ trống
-    var GRADE_PREFIX = "";       // Lọc hiển thị các lớp bắt đầu bằng số "6" (để "" nếu hiện tất cả)
+    var TEST_ID = "DE6";          // Mã đề mặc định nếu không truyền ?de=...
+    var DEFAULT_MINUTES = 15;     // Thời gian dự phòng nếu cột L trong DeKT bỏ trống
+    var GRADE_PREFIX = "";        // Để trống để lọc linh hoạt theo link ?khoi=... hoặc ?lop=...
     // =========================================================================
 
-   // Đọc tham số từ link: ?de=... & ?khoi=... & ?lop=... (Chỉ đặt 1 lần ở đây)
+    // Đọc tham số từ link: ?gv=... & ?de=... & ?khoi=... & ?lop=...
     var urlParams = new URLSearchParams(window.location.search);
     var URL_GV = urlParams.get("gv") ? urlParams.get("gv").trim() : "";
     var URL_DE = urlParams.get("de") ? urlParams.get("de").trim() : "";
     var URL_KHOI = urlParams.get("khoi") ? urlParams.get("khoi").trim() : "";
     var URL_LOP = urlParams.get("lop") ? urlParams.get("lop").trim() : "";
-    // Nếu link có truyền ?gv=MA_SCRIPT thì tự động trỏ về Google Sheets của giáo viên đó
+
     if (URL_GV) {
         GOOGLE_SCRIPT_URL = (URL_GV.indexOf("http") === 0)
             ? URL_GV
             : "https://script.google.com/macros/s/" + URL_GV + "/exec";
     }
+
     if (URL_DE) {
         TEST_ID = URL_DE;
     }
+
     var STUDENT_DATA = {};
     var DANH_SACH_CAU_HOI = [];
     var userChoices = {};
     var timeLeft = DEFAULT_MINUTES * 60;
     var timerId = null;
 
-    function formatTimerText(totalSeconds) {
-        var m = Math.floor(totalSeconds / 60);
-        var s = totalSeconds % 60;
-        return "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
-    }
-
     function normalize(str) {
         return String(str || "")
             .toLowerCase()
-            .replace(/[‘’]/g, "'")
+            .replace(/[\u2018\u2019]/g, "'")
             .replace(/[.?!,;]+$/g, "")
             .replace(/\s+/g, " ")
             .trim();
     }
 
     window.onload = function() {
-        document.getElementById("timer").innerText = formatTimerText(timeLeft);
         loadStudentsFromSheet();
     };
 
-        function loadStudentsFromSheet() {
+    // Tải danh sách lớp & lọc theo tham số ?khoi= hoặc ?lop=
+    function loadStudentsFromSheet() {
         var classSelect = document.getElementById("st-class");
         fetch(GOOGLE_SCRIPT_URL)
             .then(function(res) { return res.json(); })
@@ -182,7 +194,6 @@
             });
     }
 
-
     function onClassChange() {
         var cls = document.getElementById("st-class").value;
         var nameSelect = document.getElementById("st-name");
@@ -207,12 +218,19 @@
         startBtn.disabled = false;
     }
 
+    // Bắt đầu làm bài: Kiểm tra lượt + Tải đề & thời gian động từ sheet DeKT
     function startTest() {
         var name = document.getElementById("st-name").value.trim();
         var cls = document.getElementById("st-class").value.trim();
         if (!name || !cls) {
             alert("Vui lòng chọn đầy đủ Lớp và Họ tên!");
             return;
+        }
+
+        // Tự động nhận diện mã đề DE6 / DE8 nếu trên link quên truyền ?de=...
+        if (!URL_DE) {
+            if (cls.indexOf("6") === 0) TEST_ID = "DE6";
+            else if (cls.indexOf("8") === 0) TEST_ID = "DE8";
         }
 
         var startBtn = document.getElementById("start-btn");
@@ -247,10 +265,10 @@
                 document.getElementById("main-title").innerText = result.testTitle;
             }
 
-            // Cập nhật thời gian động từ cột L (timeMinutes) của sheet DeThi
-            var minutes = (result.timeMinutes && result.timeMinutes > 0) ? result.timeMinutes : DEFAULT_MINUTES;
-            timeLeft = minutes * 60;
-            document.getElementById("timer").innerText = formatTimerText(timeLeft);
+            // Cập nhật thời gian làm bài động từ cột L (ThoiGianPhut)
+            var mins = parseInt(result.timeMinutes) || DEFAULT_MINUTES;
+            timeLeft = mins * 60;
+            document.getElementById("timer").innerText = "⏱ " + (mins < 10 ? "0" + mins : mins) + ":00";
 
             document.getElementById("login-screen").classList.add("hidden");
             document.getElementById("test-screen").classList.remove("hidden");
@@ -290,7 +308,8 @@
 
             timerId = setInterval(function() {
                 timeLeft--;
-                document.getElementById("timer").innerText = formatTimerText(timeLeft);
+                var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+                document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
                 if (timeLeft <= 0) {
                     clearInterval(timerId);
                     submitTest(true);
@@ -471,7 +490,7 @@
         }
     }
 
-        function moKhoaChoHocSinh() {
+    function moKhoaChoHocSinh() {
         var cls = document.getElementById("st-class").value.trim();
         var name = document.getElementById("st-name").value.trim();
         if (!cls || !name) {
@@ -521,7 +540,6 @@
             alert("Lỗi kết nối mạng khi mở khóa!");
         });
     }
-
 </script>
 
 </body>
