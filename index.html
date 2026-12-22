@@ -3,54 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Bài Kiểm Tra Trực Tuyến</title>
+    <meta name="description" content="Cổng luyện tập và kiểm tra kiến thức trực tuyến dành cho học sinh.">
+    <title>Cổng Luyện Tập & Kiểm Tra Trực Tuyến</title>
     <style>
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-        body { margin: 0; padding: 16px; background: #f0f4f9; color: #202124; }
-        .container { max-width: 760px; margin: 0 auto; background: #ffffff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden; }
-        .header { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: #fff; padding: 20px; text-align: center; position: relative; }
+        * { box-sizing: border-box; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { margin: 0; padding: 16px; background: #f1f5f9; color: #1e293b; }
+        .container { max-width: 760px; margin: 0 auto; background: #ffffff; border-radius: 14px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #0f766e, #115e59); color: #fff; padding: 20px; text-align: center; position: relative; }
         .header h2 { margin: 0 0 6px; font-size: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
         .header p { margin: 0; font-size: 13px; opacity: 0.9; }
-        .gv-lock { position: absolute; top: 12px; right: 14px; cursor: default; opacity: 0.65; font-size: 16px; user-select: none; }
+        .gv-lock { position: absolute; top: 12px; right: 14px; cursor: default; opacity: 0.45; font-size: 15px; user-select: none; }
         .content { padding: 20px; }
         .hidden { display: none !important; }
-        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #3c4043; }
-        select, input[type="text"] { width: 100%; padding: 11px 12px; border: 1.5px solid #dadce0; border-radius: 8px; font-size: 15px; margin-bottom: 16px; outline: none; transition: border-color 0.2s; }
-        select:focus, input[type="text"]:focus { border-color: #1a73e8; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #334155; }
+        select, input[type="text"] { width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 15px; margin-bottom: 16px; outline: none; transition: border-color 0.2s; }
+        select:focus, input[type="text"]:focus { border-color: #0f766e; }
         .btn { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; }
-        .btn-primary { background: #1a73e8; color: #fff; }
-        .btn-primary:hover:not(:disabled) { background: #1557b0; }
-        .btn-success { background: #137333; color: #fff; margin-top: 12px; }
-        .btn-success:hover:not(:disabled) { background: #0d5324; }
-        .btn:disabled { background: #9aa0a6; cursor: not-allowed; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; background: #e8f0fe; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; position: sticky; top: 8px; z-index: 10; border: 1px solid #d2e3fc; }
-        .student-badge { font-weight: 700; color: #1967d2; font-size: 14px; }
-        .timer-badge { font-weight: 700; color: #d93025; font-size: 15px; background: #fff; padding: 4px 10px; border-radius: 6px; border: 1px solid #fad2cf; }
-        .sec-title { font-weight: 700; color: #0d47a1; background: #f1f3f4; padding: 9px 12px; border-left: 4px solid #1a73e8; border-radius: 4px; margin: 18px 0 12px; font-size: 15px; }
-        .q-box { border: 1px solid #e0e0e0; border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #fff; }
+        .btn-primary { background: #0f766e; color: #fff; }
+        .btn-primary:hover:not(:disabled) { background: #115e59; }
+        .btn-success { background: #15803d; color: #fff; margin-top: 12px; }
+        .btn-success:hover:not(:disabled) { background: #166534; }
+        .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; background: #f0fdfa; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; position: sticky; top: 8px; z-index: 10; border: 1px solid #ccfbf1; }
+        .student-badge { font-weight: 700; color: #0f766e; font-size: 14px; }
+        .timer-badge { font-weight: 700; color: #b91c1c; font-size: 15px; background: #fff; padding: 4px 10px; border-radius: 6px; border: 1px solid #fecaca; }
+        .sec-title { font-weight: 700; color: #115e59; background: #f8fafc; padding: 9px 12px; border-left: 4px solid #0f766e; border-radius: 4px; margin: 18px 0 12px; font-size: 15px; }
+        .q-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #fff; }
         .q-text { font-weight: 600; font-size: 15px; margin-bottom: 10px; line-height: 1.45; }
-        .opt { padding: 10px 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; margin-bottom: 8px; cursor: pointer; font-size: 14.5px; transition: 0.15s; user-select: none; }
-        .opt:hover { background: #f8f9fa; border-color: #bdc1c6; }
-        .opt.selected { background: #e8f0fe; border-color: #1a73e8; color: #174ea6; font-weight: 600; }
-        .score-card { text-align: center; background: #e6f4ea; border: 1.5px solid #ceead6; border-radius: 12px; padding: 20px; margin-bottom: 18px; }
-        .score-card h3 { margin: 0 0 6px; color: #137333; font-size: 18px; }
-        .score-big { font-size: 36px; font-weight: 800; color: #137333; margin: 6px 0; }
-        .note-box { background: #fef7e0; border-left: 4px solid #f9ab00; padding: 10px 12px; border-radius: 6px; font-size: 13.5px; color: #5f6368; margin-bottom: 16px; line-height: 1.45; }
+        .opt { padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; cursor: pointer; font-size: 14.5px; transition: 0.15s; user-select: none; }
+        .opt:hover { background: #f8fafc; border-color: #cbd5e1; }
+        .opt.selected { background: #f0fdfa; border-color: #0f766e; color: #115e59; font-weight: 600; }
+        .score-card { text-align: center; background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+        .score-card h3 { margin: 0 0 6px; color: #15803d; font-size: 18px; }
+        .score-big { font-size: 36px; font-weight: 800; color: #15803d; margin: 6px 0; }
+        .note-box { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 10px 12px; border-radius: 6px; font-size: 13.5px; color: #475569; margin-bottom: 16px; line-height: 1.45; }
+        .footer-info { text-align: center; font-size: 12px; color: #64748b; padding: 12px 16px 18px; border-top: 1px solid #f1f5f9; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <div class="header">
-        <span class="gv-lock" onclick="demLanBamGV()">🔒</span>
-        <h2 id="main-title">BÀI KIỂM TRA TRỰC TUYẾN</h2>
-        <p>Hệ thống làm bài & chấm điểm tự động</p>
+        <span class="gv-lock" onclick="demLanBamGV()">⚙</span>
+        <h2 id="main-title">BÀI KIỂM TRA ĐÁNH GIÁ KẾT QUẢ HỌC TẬP TRỰC TUYẾN</h2>
+        <p>Ứng dụng hỗ trợ đánh giá và Chấm điểm</p>
     </div>
 
     <!-- MÀN HÌNH 1: CHỌN LỚP & HỌ TÊN -->
     <div id="login-screen" class="content">
         <div class="note-box">
-            <b>Lưu ý quan trọng:</b> Mỗi học sinh chỉ được làm bài <b>01 lần duy nhất</b>. Khi đã bấm Bắt đầu, không thoát trang hoặc tải lại trình duyệt giữa chừng.
+            <b>Hướng dẫn:</b> Mỗi học sinh thực hiện bài làm <b>01 lần</b>. Vui lòng giữ nguyên trang trình duyệt trong suốt thời gian làm bài cho đến khi nộp thành công.
         </div>
 
         <label for="st-class">1. Chọn Lớp của em:</label>
@@ -77,29 +79,33 @@
             <div id="quiz-body"></div>
         </form>
 
-        <button id="submit-btn" class="btn btn-success" onclick="confirmSubmit()">NỘP BÀI & GỬI ĐIỂM ✔</button>
+        <button id="submit-btn" class="btn btn-success" onclick="confirmSubmit()">NỘP BÀI & LƯU KẾT QUẢ ✔</button>
     </div>
 
     <!-- MÀN HÌNH 3: KẾT QUẢ SAU KHI NỘP -->
     <div id="done-screen" class="content hidden">
         <div class="score-card">
             <h3>🎉 HOÀN THÀNH BÀI KIỂM TRA</h3>
-            <div id="res-name" style="font-weight: 600; color: #3c4043;">---</div>
+            <div id="res-name" style="font-weight: 600; color: #334155;">---</div>
             <div class="score-big" id="res-score">0.0 / 10</div>
-            <div style="font-size: 13px; color: #137333;">Điểm số đã được ghi nhận vào sổ điểm của Giáo viên.</div>
+            <div style="font-size: 13px; color: #15803d;">Kết quả đã được ghi nhận vào bảng tổng hợp của Giáo viên.</div>
         </div>
         <div id="review-box"></div>
     </div>
+
+    <div class="footer-info">
+        Tài nguyên phục vụ hoạt động dạy và học nội bộ.
+    </div>
 </div>
 
-<!-- HỘP THOẠI MỞ KHÓA BÍ MẬT CHO GIÁO VIÊN (AN TOÀN VỚI GOOGLE SAFE BROWSING) -->
-<div id="gv-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px;">
+<!-- HỘP THOẠI CẤP LẠI LƯỢT LÀM BÀI CHO GIÁO VIÊN -->
+<div id="gv-modal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.5); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#fff; padding:20px; border-radius:12px; max-width:340px; width:100%; box-shadow:0 4px 20px rgba(0,0,0,0.2);">
-        <h3 style="margin:0 0 8px; font-size:16px; color:#1a73e8;">Mở khóa lượt làm bài</h3>
-        <div id="gv-target-info" style="font-size:13.5px; color:#555; margin-bottom:12px;"></div>
-        <input type="text" id="gv-code-input" autocomplete="off" placeholder="Nhập mã xác nhận GV..." style="margin-bottom:12px;">
+        <h3 style="margin:0 0 8px; font-size:16px; color:#0f766e;">Cấp lại lượt làm bài</h3>
+        <div id="gv-target-info" style="font-size:13.5px; color:#475569; margin-bottom:12px;"></div>
+        <input type="text" id="gv-code-input" autocomplete="off" placeholder="Nhập mã xác nhận của GV..." style="margin-bottom:12px;">
         <div style="display:flex; gap:8px;">
-            <button type="button" class="btn" style="background:#e0e0e0; color:#333; padding:10px;" onclick="dongHopThoaiGV()">Hủy</button>
+            <button type="button" class="btn" style="background:#e2e8f0; color:#334155; padding:10px;" onclick="dongHopThoaiGV()">Hủy</button>
             <button type="button" class="btn btn-primary" style="padding:10px;" onclick="xacNhanMoKhoaGV()">Xác nhận</button>
         </div>
     </div>
@@ -116,16 +122,15 @@
 
     // Bảng danh bạ rút gọn link: thay chuỗi ID 44 ký tự bằng tên ngắn (vd: ?gv=toan)
     var DANH_BA_GV = {
-       "toan":     "1KnqjcAhVlV7FM5WSkOzXIoDdvgbvn1dRUTUZZxCm6v8",
+        "toan":     "1KnqjcAhVlV7FM5WSkOzXIoDdvgbvn1dRUTUZZxCm6v8",
         "van":      "1tVTL985kRjDcLaUdORjUvwWHuTcI7ytmIOGF7sn1CpE",
-        "anh":      "",
+        "anh":      "1lEHdpIhKZPnAf0QZhQmRJRaQ08V2RuDX5I5YBfN13v0",
         "khtn":     "1-5A8DJ7X8xSO2A7Cy668sziRUOLyjZH43iGicVo_KRk",
         "lsdl":     "16uyBqu8PA_Pia94KfMnD4N64g5CsnFaaeYHERUsVIGA",
         "gdcd":     "1qgLAvR7mSKolgN3Eo9Qsj_3fTxkoarWSVddY0mbg8cQ",
         "congnghe": "1LLWhcT8_rM-n-yxEYkDojYUkzy9Zh8UPAIOHBgpdfmk",
         "tin":      "1uWqbnm-hQogEJC4sH_zS5W2ALr7NBYSsPSYQ4qPe3NE"
     };
-    
     // =========================================================================
 
     var urlParams = new URLSearchParams(window.location.search);
@@ -257,7 +262,7 @@
         .then(function(result) {
             if (result.status === "BLOCKED") {
                 alert(result.message);
-                startBtn.innerText = "🚫 ĐÃ KHÓA LƯỢT LÀM BÀI";
+                startBtn.innerText = "ĐÃ HOÀN THÀNH LƯỢT LÀM BÀI";
                 return;
             }
             if (result.status !== "ALLOWED") {
@@ -300,10 +305,9 @@
                 } else if (item.type === "TL") {
                     html += "<div style=\"display:flex; align-items:center; gap:8px; margin-top:6px;\">";
                     if (item.prefix) {
-                        html += "<span style=\"font-weight:bold; font-size:15px; color:#1a73e8; white-space:nowrap;\">" + item.prefix + "</span>";
+                        html += "<span style=\"font-weight:bold; font-size:15px; color:#0f766e; white-space:nowrap;\">" + item.prefix + "</span>";
                     }
                     html += "<input type=\"text\" id=\"ans-" + item.id + "\" name=\"q_" + item.id + "_" + Date.now() + "\" " +
-                            "readonly onfocus=\"this.removeAttribute('readonly');\" " +
                             "autocomplete=\"off\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" " +
                             "style=\"margin:0;\" placeholder=\"Nhập câu trả lời...\">" +
                             "</div>";
@@ -342,7 +346,7 @@
     }
 
     function confirmSubmit() {
-        if (confirm("Em có chắc chắn muốn nộp bài không?")) {
+        if (confirm("Em có CHẮC CHẮN muốn nộp bài không?")) {
             submitTest(false);
         }
     }
@@ -424,7 +428,7 @@
         .catch(function() {
             alert("Lỗi kết nối mạng khi gửi điểm! Em đừng thoát trang, hãy kiểm tra lại mạng và bấm nút NỘP BÀI lại nhé.");
             btn.disabled = false;
-            btn.innerText = "NỘP BÀI & GỬI ĐIỂM ✔";
+            btn.innerText = "NỘP BÀI & LƯU KẾT QUẢ ✔";
         });
     }
 
@@ -442,25 +446,25 @@
         var qList = payload.questions || [];
         var choices = payload.choices || {};
 
-        var html = "<div style=\"background:#fef7e0; border-left:4px solid #f9ab00; padding:12px; border-radius:6px; color:#b06000; font-weight:600; margin-bottom:14px;\">" +
-                   "🔒 Câu trả lời chuẩn không thể thấy khi chưa kết thúc đợt kiểm tra." +
+        var html = "<div style=\"background:#fffbeb; border-left:4px solid #f59e0b; padding:12px; border-radius:6px; color:#92400e; font-weight:600; margin-bottom:14px;\">" +
+                   "Đáp án chi tiết sẽ được công bố sau khi kết thúc đợt kiểm tra." +
                    "</div>" +
-                   "<div style=\"font-weight:bold; margin-bottom:10px; color:#1a73e8;\">Chi tiết bài làm của em:</div>";
+                   "<div style=\"font-weight:bold; margin-bottom:10px; color:#0f766e;\">Chi tiết bài làm của em:</div>";
 
         for (var i = 0; i < qList.length; i++) {
             var item = qList[i];
 
             if (item.part) {
-                html += "<div style=\"font-weight:bold; color:#0d47a1; margin-top:12px; margin-bottom:6px;\">" + item.part + "</div>";
+                html += "<div style=\"font-weight:bold; color:#115e59; margin-top:12px; margin-bottom:6px;\">" + item.part + "</div>";
             }
 
             if (item.type === "TN") {
                 var chosenIdx = choices[item.id];
                 var isCorrect = (chosenIdx === item.ans);
                 var chosenText = (chosenIdx !== undefined && item.opts[chosenIdx]) ? item.opts[chosenIdx] : "(Chưa chọn)";
-                var bg = isCorrect ? "#e6f4ea" : "#fce8e6";
-                var border = isCorrect ? "#34a853" : "#ea4335";
-                var icon = isCorrect ? "✅ Đúng" : "❌ Không đúng";
+                var bg = isCorrect ? "#f0fdf4" : "#fef2f2";
+                var border = isCorrect ? "#16a34a" : "#dc2626";
+                var icon = isCorrect ? "✅ Đúng" : "❌ Chưa đúng";
 
                 html += "<div style=\"background:" + bg + "; border-left:4px solid " + border + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
                         "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
@@ -473,9 +477,9 @@
                 var validList = (item.validAnswers || []).map(normalize);
                 var isCorrectTL = (cleanUser !== "" && validList.indexOf(cleanUser) !== -1);
 
-                var bgTL = isCorrectTL ? "#e6f4ea" : "#fce8e6";
-                var borderTL = isCorrectTL ? "#34a853" : "#ea4335";
-                var iconTL = isCorrectTL ? "✅ Đúng (+" + item.point + "đ)" : "❌ Không đúng (0đ)";
+                var bgTL = isCorrectTL ? "#f0fdf4" : "#fef2f2";
+                var borderTL = isCorrectTL ? "#16a34a" : "#dc2626";
+                var iconTL = isCorrectTL ? "✅ Đúng (+" + item.point + "đ)" : "❌ Chưa đúng (0đ)";
                 var fullAnsTL = (item.prefix ? item.prefix + " " : "") + (userText || "(Trống)");
 
                 html += "<div style=\"background:" + bgTL + "; border-left:4px solid " + borderTL + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
@@ -489,7 +493,7 @@
     }
 
     // =========================================================================
-    // 2. NÚT BÍ MẬT MỞ KHÓA DÀNH CHO GIÁO VIÊN (NHẤN NHANH 3 LẦN VÀO 🔒)
+    // 2. NÚT QUẢN LÝ CẤP LẠI LƯỢT LÀM BÀI CHO GIÁO VIÊN (NHẤN 3 LẦN VÀO ⚙)
     // =========================================================================
     var gvClickCount = 0;
     var gvClickTimer = null;
@@ -509,7 +513,7 @@
         var cls = document.getElementById("st-class").value.trim();
         var name = document.getElementById("st-name").value.trim();
         if (!cls || !name) {
-            alert("GV vui lòng chọn Lớp và Tên học sinh cần mở khóa trên màn hình trước khi bấm ổ khóa!");
+            alert("GV vui lòng chọn Lớp và Tên học sinh cần cấp lại lượt trước khi bấm biểu tượng cài đặt!");
             return;
         }
         document.getElementById("gv-target-info").innerText = "Học sinh: " + name + " (" + cls + ")";
@@ -535,7 +539,7 @@
             body: JSON.stringify({
                 action: "mo_khoa",
                 sheetId: URL_SHEET,
-                password: code,
+                gvCode: code,
                 className: cls,
                 name: name,
                 testId: TEST_ID
@@ -544,16 +548,16 @@
         .then(function(res) { return res.json(); })
         .then(function(res) {
             if (res.status === "UNLOCKED") {
-                alert("✅ Đã mở khóa thành công cho " + name + "! Học sinh có thể làm bài lại ngay.");
+                alert("✅ Đã cấp lại lượt làm bài cho " + name + "! Học sinh có thể làm bài lại ngay.");
                 var startBtn = document.getElementById("start-btn");
                 startBtn.disabled = false;
                 startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
             } else {
-                alert("❌ " + (res.message || "Mở khóa thất bại!"));
+                alert("❌ " + (res.message || "Thao tác thất bại!"));
             }
         })
         .catch(function() {
-            alert("Lỗi kết nối mạng khi mở khóa!");
+            alert("Lỗi kết nối mạng!");
         });
     }
 </script>
