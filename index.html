@@ -92,12 +92,12 @@
     </div>
 </div>
 
-<!-- HỘP THOẠI MỞ KHÓA BÍ MẬT DÀNH CHO GIÁO VIÊN (AN TOÀN VỚI GOOGLE SAFE BROWSING) -->
+<!-- HỘP THOẠI MỞ KHÓA BÍ MẬT CHO GIÁO VIÊN -->
 <div id="gv-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#fff; padding:20px; border-radius:12px; max-width:340px; width:100%; box-shadow:0 4px 20px rgba(0,0,0,0.2);">
         <h3 style="margin:0 0 8px; font-size:16px; color:#1a73e8;">Mở khóa lượt làm bài</h3>
         <div id="gv-target-info" style="font-size:13.5px; color:#555; margin-bottom:12px;"></div>
-        <input type="text" id="gv-code-input" autocomplete="off" spellcheck="false" placeholder="Nhập mã xác nhận GV..." style="margin-bottom:12px;">
+        <input type="text" id="gv-code-input" autocomplete="off" placeholder="Nhập mã xác nhận GV..." style="margin-bottom:12px;">
         <div style="display:flex; gap:8px;">
             <button type="button" class="btn" style="background:#e0e0e0; color:#333; padding:10px;" onclick="dongHopThoaiGV()">Hủy</button>
             <button type="button" class="btn btn-primary" style="padding:10px;" onclick="xacNhanMoKhoaGV()">Xác nhận</button>
@@ -107,26 +107,20 @@
 
 <script>
     // =========================================================================
-    // 1. CẤU HÌNH HỆ THỐNG
+    // 1. CẤU HÌNH HỆ THỐNG (CHỈ DÙNG DUY NHẤT 1 LINK WEB APP LÕI CỦA BẠN)
     // =========================================================================
     var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxra-ZFzSlWCti-0UWkEQ96_zMAl2QkQzI_iOCPKvHCAN5sFbzniGgMmHH9mpXVr79q/exec";
-    var TEST_ID = "u6_1";          // Mã đề mặc định nếu không truyền ?de=...
+    var TEST_ID = "DE6";          // Mã đề mặc định (ưu tiên lấy theo ?de=... trên link)
     var DEFAULT_MINUTES = 15;     // Thời gian dự phòng nếu cột L trong DeKT bỏ trống
-    var GRADE_PREFIX = "";        // Để trống để lọc linh hoạt theo link ?khoi=... hoặc ?lop=...
+    var GRADE_PREFIX = "";        // Để trống "" để tự lọc linh hoạt theo ?khoi= hoặc ?lop=
     // =========================================================================
 
-    // Đọc tham số từ link: ?gv=... & ?de=... & ?khoi=... & ?lop=...
+    // Đọc tham số từ đường link: ?sheet=... & ?de=... & ?khoi=... & ?lop=...
     var urlParams = new URLSearchParams(window.location.search);
-    var URL_GV = urlParams.get("gv") ? urlParams.get("gv").trim() : "";
+    var URL_SHEET = urlParams.get("sheet") ? urlParams.get("sheet").trim() : "";
     var URL_DE = urlParams.get("de") ? urlParams.get("de").trim() : "";
     var URL_KHOI = urlParams.get("khoi") ? urlParams.get("khoi").trim() : "";
     var URL_LOP = urlParams.get("lop") ? urlParams.get("lop").trim() : "";
-
-    if (URL_GV) {
-        GOOGLE_SCRIPT_URL = (URL_GV.indexOf("http") === 0)
-            ? URL_GV
-            : "https://script.google.com/macros/s/" + URL_GV + "/exec";
-    }
 
     if (URL_DE) {
         TEST_ID = URL_DE;
@@ -151,10 +145,11 @@
         loadStudentsFromSheet();
     };
 
-    // Tải danh sách lớp & lọc theo tham số ?khoi= hoặc ?lop=
     function loadStudentsFromSheet() {
         var classSelect = document.getElementById("st-class");
-        fetch(GOOGLE_SCRIPT_URL)
+        var fetchUrl = GOOGLE_SCRIPT_URL + (URL_SHEET ? ("?sheetId=" + encodeURIComponent(URL_SHEET)) : "");
+
+        fetch(fetchUrl)
             .then(function(res) { return res.json(); })
             .then(function(data) {
                 if (data.error) {
@@ -167,10 +162,8 @@
                 for (var cls in STUDENT_DATA) {
                     var cleanCls = String(cls).trim();
 
-                    // 1. Nếu link có ?lop=8A7 -> chỉ giữ lại đúng lớp 8A7
                     if (URL_LOP && cleanCls.toLowerCase() !== URL_LOP.toLowerCase()) continue;
 
-                    // 2. Nếu link có ?khoi=6 hoặc ?khoi=8 -> chỉ giữ lại các lớp khối đó
                     var filterPrefix = URL_KHOI || GRADE_PREFIX;
                     if (filterPrefix && cleanCls.indexOf(filterPrefix) !== 0) continue;
 
@@ -180,7 +173,6 @@
                     classSelect.appendChild(opt);
                 }
 
-                // Tự động chọn sẵn và khóa ô Lớp nếu truyền ?lop=8A7
                 if (URL_LOP && classSelect.options.length === 2) {
                     classSelect.selectedIndex = 1;
                     classSelect.disabled = true;
@@ -218,7 +210,6 @@
         startBtn.disabled = false;
     }
 
-    // Bắt đầu làm bài: Kiểm tra lượt + Tải đề & thời gian động từ sheet DeKT
     function startTest() {
         var name = document.getElementById("st-name").value.trim();
         var cls = document.getElementById("st-class").value.trim();
@@ -227,7 +218,6 @@
             return;
         }
 
-        // Tự động nhận diện mã đề DE6 / DE8 nếu trên link quên truyền ?de=...
         if (!URL_DE) {
             if (cls.indexOf("6") === 0) TEST_ID = "DE6";
             else if (cls.indexOf("8") === 0) TEST_ID = "DE8";
@@ -241,6 +231,7 @@
             method: "POST",
             body: JSON.stringify({
                 action: "bat_dau",
+                sheetId: URL_SHEET,
                 name: name,
                 className: cls,
                 testId: TEST_ID
@@ -265,8 +256,7 @@
                 document.getElementById("main-title").innerText = result.testTitle;
             }
 
-            // Cập nhật thời gian làm bài động từ cột L (ThoiGianPhut)
-            var mins = parseInt(result.timeMinutes) || DEFAULT_MINUTES;
+            var mins = (result.timeMinutes && result.timeMinutes > 0) ? result.timeMinutes : DEFAULT_MINUTES;
             timeLeft = mins * 60;
             document.getElementById("timer").innerText = "⏱ " + (mins < 10 ? "0" + mins : mins) + ":00";
 
@@ -386,6 +376,7 @@
 
         var payload = {
             action: "nop_bai",
+            sheetId: URL_SHEET,
             testId: TEST_ID,
             name: document.getElementById("st-name").value.trim(),
             className: document.getElementById("st-class").value.trim(),
@@ -421,65 +412,64 @@
     }
 
     function showDoneScreen(payload) {
-    document.getElementById("login-screen").classList.add("hidden");
-    document.getElementById("test-screen").classList.add("hidden");
-    document.getElementById("done-screen").classList.remove("hidden");
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("test-screen").classList.add("hidden");
+        document.getElementById("done-screen").classList.remove("hidden");
 
-    document.getElementById("res-name").innerText = payload.name + " (" + payload.className + ")";
-    document.getElementById("res-score").innerText = payload.totalScore + " / 10";
+        document.getElementById("res-name").innerText = payload.name + " (" + payload.className + ")";
+        document.getElementById("res-score").innerText = payload.totalScore + " / 10";
 
-    var reviewBox = document.getElementById("review-box");
-    if (!reviewBox) return;
+        var reviewBox = document.getElementById("review-box");
+        if (!reviewBox) return;
 
-    var qList = payload.questions || [];
-    var choices = payload.choices || {};
+        var qList = payload.questions || [];
+        var choices = payload.choices || {};
 
-    var html = "<div style=\"background:#fef7e0; border-left:4px solid #f9ab00; padding:12px; border-radius:6px; color:#b06000; font-weight:600; margin-bottom:14px;\">" +
-               "🔒 Em không thể thấy câu trả lời chuẩn khi đợt kiểm tra chưa kết thúc." +
-               "</div>" +
-               "<div style=\"font-weight:bold; margin-bottom:10px; color:#1a73e8;\">Chi tiết bài làm của em:</div>";
+        var html = "<div style=\"background:#fef7e0; border-left:4px solid #f9ab00; padding:12px; border-radius:6px; color:#b06000; font-weight:600; margin-bottom:14px;\">" +
+                   "🔒 Câu trả lời chuẩn không thể thấy khi chưa kết thúc đợt kiểm tra." +
+                   "</div>" +
+                   "<div style=\"font-weight:bold; margin-bottom:10px; color:#1a73e8;\">Chi tiết bài làm của em:</div>";
 
-    for (var i = 0; i < qList.length; i++) {
-        var item = qList[i];
+        for (var i = 0; i < qList.length; i++) {
+            var item = qList[i];
 
-        if (item.part) {
-            html += "<div style=\"font-weight:bold; color:#0d47a1; margin-top:12px; margin-bottom:6px;\">" + item.part + "</div>";
+            if (item.part) {
+                html += "<div style=\"font-weight:bold; color:#0d47a1; margin-top:12px; margin-bottom:6px;\">" + item.part + "</div>";
+            }
+
+            if (item.type === "TN") {
+                var chosenIdx = choices[item.id];
+                var isCorrect = (chosenIdx === item.ans);
+                var chosenText = (chosenIdx !== undefined && item.opts[chosenIdx]) ? item.opts[chosenIdx] : "(Chưa chọn)";
+                var bg = isCorrect ? "#e6f4ea" : "#fce8e6";
+                var border = isCorrect ? "#34a853" : "#ea4335";
+                var icon = isCorrect ? "✅ Đúng" : "❌ Không đúng";
+
+                html += "<div style=\"background:" + bg + "; border-left:4px solid " + border + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
+                        "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
+                        "<div>Câu trả lời của em là: <b>" + chosenText + "</b> — <span>" + icon + "</span></div>" +
+                        "</div>";
+            } else if (item.type === "TL") {
+                var inputEl = document.getElementById("ans-" + item.id);
+                var userText = inputEl ? inputEl.value.trim() : "";
+                var cleanUser = normalize(userText);
+                var validList = (item.validAnswers || []).map(normalize);
+                var isCorrectTL = (cleanUser !== "" && validList.indexOf(cleanUser) !== -1);
+
+                var bgTL = isCorrectTL ? "#e6f4ea" : "#fce8e6";
+                var borderTL = isCorrectTL ? "#34a853" : "#ea4335";
+                var iconTL = isCorrectTL ? "✅ Đúng (+" + item.point + "đ)" : "❌ Không đúng (0đ)";
+                var fullAnsTL = (item.prefix ? item.prefix + " " : "") + (userText || "(Trống)");
+
+                html += "<div style=\"background:" + bgTL + "; border-left:4px solid " + borderTL + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
+                        "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
+                        "<div>Câu trả lời của em là: <b>" + fullAnsTL + "</b> — <span>" + iconTL + "</span></div>" +
+                        "</div>";
+            }
         }
 
-        if (item.type === "TN") {
-            var chosenIdx = choices[item.id];
-            var isCorrect = (chosenIdx === item.ans);
-            var chosenText = (chosenIdx !== undefined && item.opts[chosenIdx]) ? item.opts[chosenIdx] : "(Chưa chọn)";
-            var bg = isCorrect ? "#e6f4ea" : "#fce8e6";
-            var border = isCorrect ? "#34a853" : "#ea4335";
-            var icon = isCorrect ? "✅ Đúng" : "❌ Không đúng";
-
-            html += "<div style=\"background:" + bg + "; border-left:4px solid " + border + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
-                    "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
-                    "<div>Câu trả lời của em là: <b>" + chosenText + "</b> — <span>" + icon + "</span></div>" +
-                    "</div>";
-        } else if (item.type === "TL") {
-            var inputEl = document.getElementById("ans-" + item.id);
-            var userText = inputEl ? inputEl.value.trim() : "";
-            var cleanUser = normalize(userText);
-            var validList = (item.validAnswers || []).map(normalize);
-            var isCorrectTL = (cleanUser !== "" && validList.indexOf(cleanUser) !== -1);
-
-            var bgTL = isCorrectTL ? "#e6f4ea" : "#fce8e6";
-            var borderTL = isCorrectTL ? "#34a853" : "#ea4335";
-            var iconTL = isCorrectTL ? "✅ Đúng (+" + item.point + "đ)" : "❌ Không đúng (0đ)";
-            var fullAnsTL = (item.prefix ? item.prefix + " " : "") + (userText || "(Trống)");
-
-            html += "<div style=\"background:" + bgTL + "; border-left:4px solid " + borderTL + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
-                    "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
-                    "<div>Câu trả lời của em là: <b>" + fullAnsTL + "</b> — <span>" + iconTL + "</span></div>" +
-                    "</div>";
-        }
+        reviewBox.innerHTML = html;
     }
-
-    reviewBox.innerHTML = html;
-}
-
 
     // =========================================================================
     // 2. NÚT BÍ MẬT MỞ KHÓA DÀNH CHO GIÁO VIÊN (NHẤN NHANH 3 LẦN VÀO 🔒)
@@ -502,7 +492,7 @@
         var cls = document.getElementById("st-class").value.trim();
         var name = document.getElementById("st-name").value.trim();
         if (!cls || !name) {
-            alert("GV vui lòng chọn Lớp và Tên học sinh cần mở khóa trước khi bấm ổ khóa!");
+            alert("GV vui lòng chọn Lớp và Tên học sinh cần mở khóa trên màn hình trước khi bấm ổ khóa!");
             return;
         }
         document.getElementById("gv-target-info").innerText = "Học sinh: " + name + " (" + cls + ")";
@@ -527,6 +517,7 @@
             method: "POST",
             body: JSON.stringify({
                 action: "mo_khoa",
+                sheetId: URL_SHEET,
                 password: code,
                 className: cls,
                 name: name,
