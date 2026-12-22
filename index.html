@@ -11,7 +11,7 @@
         .header { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: #fff; padding: 20px; text-align: center; position: relative; }
         .header h2 { margin: 0 0 6px; font-size: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
         .header p { margin: 0; font-size: 13px; opacity: 0.9; }
-        .gv-lock { position: absolute; top: 12px; right: 14px; cursor: default; opacity: 0.25; font-size: 16px; user-select: none; }
+        .gv-lock { position: absolute; top: 12px; right: 14px; cursor: default; opacity: 0.65; font-size: 16px; user-select: none; }
         .content { padding: 20px; }
         .hidden { display: none !important; }
         label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #3c4043; }
@@ -92,7 +92,7 @@
     </div>
 </div>
 
-<!-- HỘP THOẠI MỞ KHÓA BÍ MẬT CHO GIÁO VIÊN -->
+<!-- HỘP THOẠI MỞ KHÓA BÍ MẬT CHO GIÁO VIÊN (AN TOÀN VỚI GOOGLE SAFE BROWSING) -->
 <div id="gv-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#fff; padding:20px; border-radius:12px; max-width:340px; width:100%; box-shadow:0 4px 20px rgba(0,0,0,0.2);">
         <h3 style="margin:0 0 8px; font-size:16px; color:#1a73e8;">Mở khóa lượt làm bài</h3>
@@ -107,20 +107,37 @@
 
 <script>
     // =========================================================================
-    // 1. CẤU HÌNH HỆ THỐNG (CHỈ DÙNG DUY NHẤT 1 LINK WEB APP LÕI CỦA BẠN)
+    // 1. CẤU HÌNH HỆ THỐNG & DANH BẠ MÃ NGẮN GIÁO VIÊN
     // =========================================================================
     var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxra-ZFzSlWCti-0UWkEQ96_zMAl2QkQzI_iOCPKvHCAN5sFbzniGgMmHH9mpXVr79q/exec";
-    var TEST_ID = "DE6";          // Mã đề mặc định (ưu tiên lấy theo ?de=... trên link)
-    var DEFAULT_MINUTES = 15;     // Thời gian dự phòng nếu cột L trong DeKT bỏ trống
-    var GRADE_PREFIX = "";        // Để trống "" để tự lọc linh hoạt theo ?khoi= hoặc ?lop=
+    var TEST_ID = "DE6";          // Mã đề dự phòng nếu link không truyền ?de=...
+    var DEFAULT_MINUTES = 15;     // Thời gian dự phòng nếu cột L bỏ trống
+    var GRADE_PREFIX = "";        // Để trống "" để tự động lọc theo ?khoi= hoặc ?lop=
+
+    // Bảng danh bạ rút gọn link: thay chuỗi ID 44 ký tự bằng tên ngắn (vd: ?gv=toan)
+    var DANH_BA_GV = {
+        var DANH_BA_GV = {
+        "toan":     "1KnqjcAhVlV7FM5WSkOzXIoDdvgbvn1dRUTUZZxCm6v8",
+        "van":      "1tVTL985kRjDcLaUdORjUvwWHuTcI7ytmIOGF7sn1CpE",
+        "anh":      "DAN_ID_FILE_GOOGLE_SHEETS_MON_ANH_VAO_DAY",
+        "khtn":     "1-5A8DJ7X8xSO2A7Cy668sziRUOLyjZH43iGicVo_KRk",
+        "lsdl":     "16uyBqu8PA_Pia94KfMnD4N64g5CsnFaaeYHERUsVIGA",
+        "gdcd":     "1qgLAvR7mSKolgN3Eo9Qsj_3fTxkoarWSVddY0mbg8cQ",
+        "congnghe": "1LLWhcT8_rM-n-yxEYkDojYUkzy9Zh8UPAIOHBgpdfmk",
+        "tin":      "1uWqbnm-hQogEJC4sH_zS5W2ALr7NBYSsPSYQ4qPe3NE"
+    };
+    };
     // =========================================================================
 
-    // Đọc tham số từ đường link: ?sheet=... & ?de=... & ?khoi=... & ?lop=...
     var urlParams = new URLSearchParams(window.location.search);
-    var URL_SHEET = urlParams.get("sheet") ? urlParams.get("sheet").trim() : "";
+    var RAW_SHEET = urlParams.get("sheet") ? urlParams.get("sheet").trim() : "";
+    var URL_GV_SHORT = urlParams.get("gv") ? urlParams.get("gv").trim().toLowerCase() : "";
     var URL_DE = urlParams.get("de") ? urlParams.get("de").trim() : "";
     var URL_KHOI = urlParams.get("khoi") ? urlParams.get("khoi").trim() : "";
     var URL_LOP = urlParams.get("lop") ? urlParams.get("lop").trim() : "";
+
+    // Ưu tiên dịch mã ngắn (?gv=toan) sang ID file Google Sheets, nếu không có thì dùng ?sheet=...
+    var URL_SHEET = DANH_BA_GV[URL_GV_SHORT] || RAW_SHEET;
 
     if (URL_DE) {
         TEST_ID = URL_DE;
@@ -147,7 +164,7 @@
 
     function loadStudentsFromSheet() {
         var classSelect = document.getElementById("st-class");
-        var fetchUrl = GOOGLE_SCRIPT_URL + (URL_SHEET ? ("?sheetId=" + encodeURIComponent(URL_SHEET)) : "");
+        var fetchUrl = URL_SHEET ? (GOOGLE_SCRIPT_URL + "?sheet=" + encodeURIComponent(URL_SHEET)) : GOOGLE_SCRIPT_URL;
 
         fetch(fetchUrl)
             .then(function(res) { return res.json(); })
@@ -258,7 +275,8 @@
 
             var mins = (result.timeMinutes && result.timeMinutes > 0) ? result.timeMinutes : DEFAULT_MINUTES;
             timeLeft = mins * 60;
-            document.getElementById("timer").innerText = "⏱ " + (mins < 10 ? "0" + mins : mins) + ":00";
+            var initM = Math.floor(timeLeft / 60), initS = timeLeft % 60;
+            document.getElementById("timer").innerText = "⏱ " + (initM < 10 ? "0" + initM : initM) + ":" + (initS < 10 ? "0" + initS : initS);
 
             document.getElementById("login-screen").classList.add("hidden");
             document.getElementById("test-screen").classList.remove("hidden");
